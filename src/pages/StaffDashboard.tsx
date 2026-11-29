@@ -7,8 +7,10 @@ import {
   FileText,
   LayoutDashboard,
   Users,
+  Megaphone,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { motion, AnimatePresence } from 'motion/react';
 import { LayoutShell, type SidebarNavItem } from '../components/LayoutShell';
 import { OverviewTab } from '../components/dashboard/OverviewTab';
 import { ResidentsTab } from '../components/dashboard/ResidentsTab';
@@ -16,6 +18,7 @@ import { DocumentRequestsTab } from '../components/dashboard/DocumentRequestsTab
 import { IncidentLoggingTab } from '../components/dashboard/IncidentLoggingTab';
 import { AnalyticsTab } from '../components/dashboard/AnalyticsTab';
 import { ReportsTab } from '../components/dashboard/ReportsTab';
+import { AnnouncementsTab } from '../components/dashboard/AnnouncementsTab';
 import { useAuth } from '../context/AuthContext';
 import {
   createIncident,
@@ -48,6 +51,7 @@ const STAFF_NAV_ITEMS: SidebarNavItem[] = [
   { id: 'requests', label: 'Document Requests', icon: FileText },
   { id: 'incidents', label: 'Incident Logging', icon: AlertTriangle },
   { id: 'analytics', label: 'Analytics & Forecasting', icon: BarChart3 },
+  { id: 'announcements', label: 'Announcements', icon: Megaphone },
   { id: 'reports', label: 'Reports', icon: FileSpreadsheet },
 ];
 
@@ -57,6 +61,7 @@ const TAB_TITLES: Record<string, string> = {
   requests: 'Document Request Queue',
   incidents: 'Incident Blotter & Risk Assessment',
   analytics: 'Request Volume Analytics & Forecasting',
+  announcements: 'Barangay Announcements Manager',
   reports: 'Official CSV Reports',
 };
 
@@ -167,52 +172,63 @@ export function StaffDashboard() {
       onSelectNav={setActiveTab}
       onLogout={handleLogout}
     >
-      {activeTab === 'overview' && (
-        <OverviewTab
-          loading={loading}
-          residents={residents}
-          requests={requests}
-          incidents={incidents}
-          onNavigateTab={setActiveTab}
-        />
-      )}
-      {activeTab === 'residents' && (
-        <ResidentsTab
-          households={households}
-          onCreateResident={handleCreateResident}
-          onUpdateResident={handleUpdateResident}
-          onDeleteResident={handleDeleteResident}
-        />
-      )}
-      {activeTab === 'requests' && (
-        <DocumentRequestsTab
-          loading={loading}
-          requests={requests}
-          onUpdateStatus={handleUpdateRequestStatus}
-        />
-      )}
-      {activeTab === 'incidents' && (
-        <IncidentLoggingTab
-          loading={loading}
-          incidents={incidents}
-          residents={residents}
-          onLogIncident={handleLogIncident}
-        />
-      )}
-      {activeTab === 'analytics' && (
-        <AnalyticsTab
-          loading={loading}
-          monthlyAnalytics={monthlyAnalytics}
-          documentTypes={documentTypes}
-        />
-      )}
-      {activeTab === 'reports' && (
-        <ReportsTab
-          residents={residents}
-          requests={requests}
-          incidents={incidents}
-        />
-      )}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -15 }}
+          transition={{ duration: 0.3 }}
+        >
+        {activeTab === 'overview' && (
+          <OverviewTab
+            loading={loading}
+            residents={residents}
+            requests={requests}
+            incidents={incidents}
+            onNavigateTab={setActiveTab}
+          />
+        )}
+        {activeTab === 'residents' && (
+          <ResidentsTab
+            households={households}
+            onCreateResident={handleCreateResident}
+            onUpdateResident={handleUpdateResident}
+            onDeleteResident={handleDeleteResident}
+          />
+        )}
+        {activeTab === 'requests' && (
+          <DocumentRequestsTab
+            loading={loading}
+            requests={requests}
+            onUpdateStatus={handleUpdateRequestStatus}
+          />
+        )}
+        {activeTab === 'incidents' && (
+          <IncidentLoggingTab
+            loading={loading}
+            incidents={incidents}
+            residents={residents}
+            onLogIncident={handleLogIncident}
+          />
+        )}
+        {activeTab === 'analytics' && (
+          <AnalyticsTab
+            loading={loading}
+            monthlyAnalytics={monthlyAnalytics}
+            documentTypes={documentTypes}
+          />
+        )}
+        {activeTab === 'announcements' && <AnnouncementsTab />}
+        {activeTab === 'reports' && (
+          <ReportsTab
+            residents={residents}
+            requests={requests}
+            incidents={incidents}
+          />
+        )}
+        </motion.div>
+      </AnimatePresence>
     </LayoutShell>
   );
 }

@@ -13,6 +13,7 @@
     font-family: var(--font-sans);
     color: #334155;
     background-color: #f8fafc;
+    scroll-behavior: smooth;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -34,15 +35,8 @@
 }
 
 @media print {
-  body * {
-    visibility: hidden;
-  }
-
-  .printable-sheet,
-  .printable-sheet * {
-    visibility: visible;
-  }
-
+  body * { visibility: hidden; }
+  .printable-sheet, .printable-sheet * { visibility: visible; }
   .printable-sheet {
     position: absolute;
     left: 0;
@@ -53,8 +47,5 @@
     box-shadow: none !important;
     border: none !important;
   }
-
-  .no-print {
-    display: none !important;
-  }
+  .no-print { display: none !important; }
 }

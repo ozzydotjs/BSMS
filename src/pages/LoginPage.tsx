@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { Building2, Lock, Mail, User, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { isStaffRole, useAuth } from '../context/AuthContext';
@@ -252,6 +253,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -259,15 +261,17 @@ export function LoginPage() {
               </div>
             </div>
 
-            <button
+            <motion.button
               type="submit"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               disabled={submitting}
-              className="w-full rounded-lg bg-civic-navy px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-civic-navy-hover disabled:opacity-50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2 mt-2"
+              className="w-full rounded-lg bg-civic-navy px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-civic-navy-hover disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-civic-navy focus-visible:ring-offset-2 mt-2"
             >
               {submitting 
                 ? (isRegistering ? 'Creating Account...' : 'Signing In...') 
                 : (isRegistering ? 'Register Account' : 'Sign In to Portal')}
-            </button>
+            </motion.button>
           </form>
 
           {/* Toggle Mode Link */}

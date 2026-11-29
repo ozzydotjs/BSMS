@@ -38,6 +38,13 @@ export interface PaginatedResidentsResult {
   totalCount: number;
 }
 
+export interface Announcement {
+  id: string;
+  title: string;
+  content: string;
+  created_at: string;
+}
+
 export async function fetchHouseholds(): Promise<Household[]> {
   const { data, error } = await supabase
     .from('households')
@@ -278,4 +285,23 @@ export async function fetchMonthlyAnalytics(): Promise<MonthlyRequestAnalytic[]>
     .order('request_month', { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []) as MonthlyRequestAnalytic[];
+}
+
+export async function fetchAnnouncements(): Promise<Announcement[]> {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return data as Announcement[];
+}
+
+export async function createAnnouncement(title: string, content: string): Promise<Announcement> {
+  const { data, error } = await supabase
+    .from('announcements')
+    .insert({ title, content })
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return data as Announcement;
 }

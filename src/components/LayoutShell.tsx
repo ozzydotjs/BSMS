@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -48,13 +49,19 @@ export function LayoutShell({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-700 flex">
       {/* Mobile Sidebar Backdrop */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden no-print"
-          onClick={() => setMobileOpen(false)}
-          aria-hidden="true"
-        />
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden no-print"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
 
       {/* Collapsible Left Sidebar */}
       <aside
@@ -95,14 +102,23 @@ export function LayoutShell({
                 onClick={() => handleNavClick(item.id)}
                 title={collapsed ? item.label : undefined}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3a8a] ${
+                className={`relative w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3a8a] ${
                   isActive
-                    ? 'bg-[#1e3a8a] text-white shadow-sm'
+                    ? 'text-white'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 } ${collapsed ? 'justify-center px-2' : ''}`}
               >
-                <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-                {!collapsed && <span className="truncate whitespace-nowrap">{item.label}</span>}
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebar-active-indicator"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-[#1e3a8a] shadow-sm"
+                  />
+                )}
+                <Icon className="relative z-10 h-4.5 w-4.5 shrink-0" aria-hidden="true" />
+                {!collapsed && (
+                  <span className="relative z-10 truncate whitespace-nowrap">{item.label}</span>
+                )}
               </button>
             );
           })}
@@ -157,14 +173,16 @@ export function LayoutShell({
                 {userRoleLabel}
               </span>
             </div>
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={onLogout}
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1e3a8a]"
             >
               <LogOut className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
               <span>Logout</span>
-            </button>
+            </motion.button>
           </div>
         </header>
 

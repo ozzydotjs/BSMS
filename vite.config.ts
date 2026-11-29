@@ -32,8 +32,10 @@ export default defineConfig(() => {
       alias: {
         '@': path.resolve(__dirname, '.'),
       },
+      dedupe: ['react', 'react-dom'],
     },
     optimizeDeps: {
+      include: ['react', 'react-dom', 'motion/react'],
       exclude: ['@sipemu/anofox-forecast'],
     },
     server: {

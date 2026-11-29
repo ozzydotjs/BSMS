@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   BrowserRouter,
   Navigate,
@@ -14,11 +15,15 @@ import { ResidentPortal } from './pages/ResidentPortal';
 function AuthLoadingScreen() {
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-4 animate-pulse">
+      <motion.div
+        animate={{ opacity: [0.55, 1, 0.55] }}
+        transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+        className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-sm space-y-4"
+      >
         <div className="h-5 w-44 rounded bg-slate-200 mx-auto" />
         <div className="h-3.5 w-56 rounded bg-slate-100 mx-auto" />
         <div className="h-10 w-full rounded bg-slate-200" />
-      </div>
+      </motion.div>
     </div>
   );
 }
