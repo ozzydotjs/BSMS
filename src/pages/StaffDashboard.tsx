@@ -136,7 +136,7 @@ export function StaffDashboard() {
     nextStatus: DocumentRequestStatus
   ) => {
     try {
-      const updated = await updateDocumentRequestStatus(requestId, nextStatus);
+      const updated = await updateDocumentRequestStatus(requestId, nextStatus, user?.email);
       setRequests((prev) =>
         prev.map((item) => (item.id === requestId ? updated : item))
       );

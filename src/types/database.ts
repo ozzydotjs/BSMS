@@ -40,6 +40,8 @@ export interface DocumentRequest {
   document_type_id: string;
   status: DocumentRequestStatus;
   requested_at: string;
+  processed_by?: string | null;
+  processed_at?: string | null;
   residents?: Pick<Resident, 'id' | 'first_name' | 'last_name' | 'contact_number'> | null;
   document_types?: DocumentType | null;
 }

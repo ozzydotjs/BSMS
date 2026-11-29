@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Building2, Printer, X } from 'lucide-react';
 import type { DocumentRequest } from '../../types/database';
+import { getCertificateContent } from '../../utils/certificates';
 import { formatCurrencyPhp, formatShortDate } from '../../utils/risk';
 
 interface PrintableCertificateModalProps {
@@ -31,6 +32,7 @@ export function PrintableCertificateModal({
   const fee = request?.document_types?.fee ?? 0;
   const issuedDate = formatShortDate(new Date().toISOString());
   const requestedDate = request ? formatShortDate(request.requested_at) : '';
+  const certContent = getCertificateContent(documentTitle, residentName);
 
   return (
     <AnimatePresence>
@@ -121,17 +123,10 @@ export function PrintableCertificateModal({
                   To Whom It May Concern:
                 </p>
                 <p className="indent-8 text-justify">
-                  THIS IS TO CERTIFY that{' '}
-                  <span className="font-bold uppercase text-slate-950">{residentName}</span>,
-                  of legal age, Filipino citizen, and a bona fide resident of{' '}
-                  <span className="font-semibold">Barangay Sugcad, Polangui, Albay</span>,
-                  is personally known to this office and has no pending derogatory record
-                  or unresolved complaint before the Lupong Tagapamayapa as of this date.
+                  {certContent.primaryParagraph}
                 </p>
                 <p className="indent-8 text-justify">
-                  This <span className="font-semibold">{documentTitle}</span> is issued upon
-                  the request of the above-named resident for whatever legal, employment,
-                  or official transaction it may lawfully serve.
+                  {certContent.purposeParagraph}
                 </p>
                 <p className="indent-8 text-justify">
                   Issued this <span className="font-semibold">{issuedDate}</span> at the

@@ -680,8 +680,26 @@ export function ResidentPortal() {
                           <p className="text-sm font-semibold text-slate-900">
                             {hotline.label}
                           </p>
-                          <p className="mt-0.5 font-mono text-xs font-medium text-[#1e3a8a] tabular-nums">
-                            {hotline.number}
+                          <p className="mt-0.5 font-mono text-xs font-medium text-[#1e3a8a] tabular-nums flex flex-wrap items-center gap-x-1">
+                            {hotline.number.split('/').map((rawNum, idx) => {
+                              const displayNum = rawNum.trim();
+                              const dialNum = displayNum.replace(/[^+\d]/g, '');
+                              return (
+                                <span key={displayNum} className="inline-flex items-center">
+                                  {idx > 0 && (
+                                    <span className="mr-1 text-slate-300" aria-hidden="true">
+                                      /
+                                    </span>
+                                  )}
+                                  <a
+                                    href={`tel:${dialNum}`}
+                                    className="hover:underline transition-all"
+                                  >
+                                    {displayNum}
+                                  </a>
+                                </span>
+                              );
+                            })}
                           </p>
                           <p className="mt-0.5 text-[11px] text-slate-500">
                             {hotline.hours}

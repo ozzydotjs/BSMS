@@ -16,7 +16,7 @@ import {
   type ResidentInput,
 } from '../../services/barangayData';
 import type { Household, Resident } from '../../types/database';
-import { formatShortDate } from '../../utils/risk';
+import { calculateAge, formatShortDate } from '../../utils/risk';
 import { TableSkeleton } from '../SkeletonLoader';
 import { AddResidentModal } from './AddResidentModal';
 
@@ -163,11 +163,30 @@ export function ResidentsTab({
                 {rows.map((res) => {
                   const isConfirming = confirmDeleteId === res.id;
                   const fullName = `${res.first_name} ${res.last_name}`;
+                  const age = calculateAge(res.birthdate);
+                  const isSenior = age !== null && age >= 60;
 
                   return (
                     <tr key={res.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap">
-                        {res.last_name}, {res.first_name}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span>
+                            {fullName}
+                            {age !== null ? ` (${age})` : ''}
+                          </span>
+                          {isSenior && (
+                            <motion.div className="inline-flex">
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+                                className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
+                              >
+                                Senior Citizen
+                              </motion.span>
+                            </motion.div>
+                          )}
+                        </div>
                       </td>
                       <td className="px-5 py-3.5 font-mono text-xs text-slate-600 tabular-nums whitespace-nowrap">
                         {formatShortDate(res.birthdate)}

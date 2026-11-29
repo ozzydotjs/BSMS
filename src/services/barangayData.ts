@@ -160,13 +160,31 @@ export async function fetchDocumentTypes(): Promise<DocumentType[]> {
   return (data ?? []) as DocumentType[];
 }
 
+const DOCUMENT_REQUEST_BASE_SELECT =
+  'id, resident_id, document_type_id, status, requested_at, residents(id, first_name, last_name, contact_number), document_types(id, name, fee, processing_days)';
+const DOCUMENT_REQUEST_AUDIT_SELECT =
+  'id, resident_id, document_type_id, status, requested_at, processed_by, processed_at, residents(id, first_name, last_name, contact_number), document_types(id, name, fee, processing_days)';
+
+function isMissingAuditColumnError(message: string): boolean {
+  const lower = message.toLowerCase();
+  return lower.includes('processed_by') || lower.includes('processed_at');
+}
+
 export async function fetchDocumentRequests(): Promise<DocumentRequest[]> {
   const { data, error } = await supabase
     .from('document_requests')
-    .select(
-      'id, resident_id, document_type_id, status, requested_at, residents(id, first_name, last_name, contact_number), document_types(id, name, fee, processing_days)'
-    )
+    .select(DOCUMENT_REQUEST_AUDIT_SELECT)
     .order('requested_at', { ascending: false });
+
+  if (error && isMissingAuditColumnError(error.message)) {
+    const fallback = await supabase
+      .from('document_requests')
+      .select(DOCUMENT_REQUEST_BASE_SELECT)
+      .order('requested_at', { ascending: false });
+    if (fallback.error) throw new Error(fallback.error.message);
+    return (fallback.data ?? []) as unknown as DocumentRequest[];
+  }
+
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as DocumentRequest[];
 }
@@ -210,9 +228,7 @@ export async function createDocumentRequest(
       document_type_id: documentTypeId,
       status: 'pending',
     })
-    .select(
-      'id, resident_id, document_type_id, status, requested_at, residents(id, first_name, last_name, contact_number), document_types(id, name, fee, processing_days)'
-    )
+    .select(DOCUMENT_REQUEST_BASE_SELECT)
     .single();
   if (error) throw new Error(error.message);
   return data as unknown as DocumentRequest;
@@ -220,16 +236,42 @@ export async function createDocumentRequest(
 
 export async function updateDocumentRequestStatus(
   requestId: string,
-  status: DocumentRequestStatus
+  status: DocumentRequestStatus,
+  processedByEmail?: string
 ): Promise<DocumentRequest> {
+  let actorEmail = processedByEmail?.trim() ?? '';
+  if (!actorEmail) {
+    const { data: userData } = await supabase.auth.getUser();
+    actorEmail = userData.user?.email ?? 'staff@sugcad.gov.ph';
+  }
+  const processedAt = new Date().toISOString();
+
   const { data, error } = await supabase
     .from('document_requests')
-    .update({ status })
+    .update({
+      status,
+      processed_by: actorEmail,
+      processed_at: processedAt,
+    })
     .eq('id', requestId)
-    .select(
-      'id, resident_id, document_type_id, status, requested_at, residents(id, first_name, last_name, contact_number), document_types(id, name, fee, processing_days)'
-    )
+    .select(DOCUMENT_REQUEST_AUDIT_SELECT)
     .single();
+
+  if (error && isMissingAuditColumnError(error.message)) {
+    const fallback = await supabase
+      .from('document_requests')
+      .update({ status })
+      .eq('id', requestId)
+      .select(DOCUMENT_REQUEST_BASE_SELECT)
+      .single();
+    if (fallback.error) throw new Error(fallback.error.message);
+    return {
+      ...(fallback.data as unknown as DocumentRequest),
+      processed_by: actorEmail,
+      processed_at: processedAt,
+    };
+  }
+
   if (error) throw new Error(error.message);
   return data as unknown as DocumentRequest;
 }

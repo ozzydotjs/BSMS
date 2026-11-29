@@ -8,7 +8,11 @@ import {
   Search,
 } from 'lucide-react';
 import type { DocumentRequest, DocumentRequestStatus } from '../../types/database';
-import { formatCurrencyPhp, formatShortDate } from '../../utils/risk';
+import {
+  formatAuditTimestamp,
+  formatCurrencyPhp,
+  formatShortDate,
+} from '../../utils/risk';
 import { TableSkeleton } from '../SkeletonLoader';
 import { RequestStatusBadge } from '../StatusBadge';
 import { PrintableCertificateModal } from './PrintableCertificateModal';
@@ -198,6 +202,17 @@ export function DocumentRequestsTab({
                             ))}
                           </select>
                         </div>
+                        {(req.processed_by || req.processed_at) && (
+                          <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3 }}
+                            className="mt-1.5 text-[11px] text-slate-500"
+                          >
+                            Processed by {req.processed_by || 'Staff'}
+                            {req.processed_at ? ` at ${formatAuditTimestamp(req.processed_at)}` : ''}
+                          </motion.p>
+                        )}
                       </td>
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <motion.button
